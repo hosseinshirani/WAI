@@ -12,6 +12,7 @@ if str(SRC_DIR) not in sys.path:
     sys.path.insert(0, str(SRC_DIR))
 
 import uvicorn  # noqa: E402
+from wai import __version__  # noqa: E402
 from wai.config import WAIConfig  # noqa: E402
 from wai.server import create_app  # noqa: E402
 
@@ -35,7 +36,7 @@ def main() -> None:
         cfg.port = args.port
 
     url = f"http://127.0.0.1:{cfg.port}" if cfg.host in ("127.0.0.1", "0.0.0.0") else f"http://{cfg.host}:{cfg.port}"
-    print(f"Starting WAI v1.0.0 | mode={cfg.mode.upper()} | listening on {cfg.host}:{cfg.port}")
+    print(f"Starting WAI v{__version__} | mode={cfg.mode.upper()} | listening on {cfg.host}:{cfg.port}")
     print(f"Dashboard: {url}")
 
     if cfg.is_local and not args.no_browser:

@@ -128,8 +128,8 @@ def _compute_strict_authenticity_score(
     if (f := finding_by_cat.get("baseline")) and f.status == VerdictClass.POTENTIAL_LEAK:
         penalize(
             "baseline", 50,
-            "Active connection still exposes your saved VPN-OFF ISP IP/subnet!",
-            "Verify your VPN is actually connected and enable a strict VPN Kill-Switch so traffic drops if the tunnel disconnects.",
+            "Active connection exposes the saved ISP baseline IP or subnet.",
+            "Verify your VPN is connected and enable a strict VPN kill-switch so traffic drops if the tunnel disconnects.",
             "critical", 20,
         )
     if (f := finding_by_cat.get("os_routing")) and f.status == VerdictClass.POTENTIAL_LEAK:
@@ -226,8 +226,8 @@ def _compute_strict_authenticity_score(
     if not baseline or not baseline.ipv4:
         penalize(
             "coverage_baseline", 10,
-            "No VPN-OFF baseline saved — run Step 1 (VPN OFF) first to prove zero ISP overlap.",
-            "Disconnect VPN, click 'Step 1: Test WITHOUT VPN (Save Baseline)', then reconnect VPN and re-test.",
+            "No ISP baseline saved — save a disconnected baseline to confirm zero ISP overlap.",
+            "Disconnect VPN, click 'Save ISP Baseline', then reconnect VPN and click 'Run Audit'.",
             "info", 90,
         )
     if not (os_snapshot and os_snapshot.collected):
@@ -697,13 +697,13 @@ def correlate_report(
     if baseline and baseline.ipv4:
         base_matches: list[str] = []
         if primary_ipv4 and primary_ipv4 == baseline.ipv4:
-            base_matches.append(f"Primary IPv4 ({primary_ipv4}) matches your saved VPN-OFF baseline IP!")
+            base_matches.append(f"Primary IPv4 ({primary_ipv4}) matches the saved ISP baseline IP.")
         elif primary_ipv4 and baseline.ipv4_prefix_24 and _ipv4_prefix_24(primary_ipv4) == baseline.ipv4_prefix_24:
-            base_matches.append(f"Primary IPv4 ({primary_ipv4}) is in your saved baseline ISP /24 ({baseline.ipv4_prefix_24})!")
+            base_matches.append(f"Primary IPv4 ({primary_ipv4}) is in the saved ISP baseline /24 ({baseline.ipv4_prefix_24}).")
         if udp_public_ip and (udp_public_ip == baseline.ipv4 or (baseline.ipv4_prefix_24 and _ipv4_prefix_24(udp_public_ip) == baseline.ipv4_prefix_24)):
-            base_matches.append(f"Raw UDP STUN IP ({udp_public_ip}) matches your saved baseline ISP!")
+            base_matches.append(f"Raw UDP STUN IP ({udp_public_ip}) matches the saved ISP baseline.")
         if direct_ipv4 and proxy_ipv4 and direct_ipv4 == baseline.ipv4 and proxy_ipv4 != baseline.ipv4:
-            base_matches.append(f"Direct OS socket ({direct_ipv4}) still exposes your saved baseline ISP IP!")
+            base_matches.append(f"Direct OS socket ({direct_ipv4}) exposes the saved ISP baseline IP.")
 
         if base_matches and (is_vpn_active_or_suspected or claimed_vpn):
             conflicts.extend(base_matches)
@@ -713,7 +713,7 @@ def correlate_report(
                     title="Baseline ISP Exposure Detected",
                     status=VerdictClass.POTENTIAL_LEAK,
                     confidence=ConfidenceLevel.HIGH,
-                    summary="One or more observed network paths match your saved 'VPN OFF' residential ISP baseline.",
+                    summary="One or more observed network paths match the saved disconnected ISP baseline.",
                     evidence=base_matches,
                 )
             )
