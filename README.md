@@ -129,7 +129,7 @@ Download the latest native binaries from **[GitHub Releases](https://github.com/
 | **Windows (x64)** | `WAI-Windows-x64.exe` | `WAI-Agent-Windows-x64.exe` |
 | **Linux (x86_64)** | `WAI-Linux-x86_64` | `WAI-Agent-Linux-x86_64` |
 | **macOS (Apple Silicon)** | `WAI-macOS-arm64` | `WAI-Agent-macOS-arm64` |
-| **macOS (Intel)** | `WAI-macOS-x86_64` | `WAI-Agent-macOS-x86_64` |
+| **macOS (Intel)** | Build locally via `./build_unix.sh` (or `python3 main.py`) | `wai_agent.py` (stdlib-only) |
 | **Android** | PWA (*Add to Home Screen*) or Termux (`wai-android-termux.sh`) | `wai_agent.py` (stdlib-only) |
 | **iOS** | PWA (*Share → Add to Home Screen* in Safari) | — |
 
