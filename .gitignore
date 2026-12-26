@@ -1,0 +1,20 @@
+# Environment & local state
+.env
+.venv/
+venv/
+data/
+logs/
+
+# Build & packaging outputs
+build/
+dist/
+*.spec
+
+# Python & IDE
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db

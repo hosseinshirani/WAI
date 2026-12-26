@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#070d19" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="WAI Verifier" />
+  <link rel="icon" type="image/svg+xml" href="/icon.svg" />
+  <link rel="apple-touch-icon" href="/icon.svg" />
+  <link rel="manifest" href="/manifest.json" />
+  <title>WAI — Where Am I? | VPN, IP &amp; Leak Verifier</title>
+  <!--__WAI_BOOT__-->
+  <style>
+    :root {
+      --bg: #070d19;
+      --panel: #0f172a;
+      --panel-2: #111c33;
+      --border: #1e293b;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --blue: #38bdf8;
+      --green: #10b981;
+      --amber: #f59e0b;
+      --red: #f43f5e;
+      --purple: #a855f7;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: 'Segoe UI', Inter, system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+    }
+    .wrap { max-width: 1380px; margin: 0 auto; padding: 20px; }
+    header {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px;
+      padding: 18px 22px; background: linear-gradient(135deg, #0f172a, #172554);
+      border: 1px solid #1e3a5f; border-radius: 14px; margin-bottom: 18px;
+    }
+    header h1 { margin: 0; font-size: 22px; letter-spacing: 0.4px; }
+    header .sub { color: var(--muted); font-size: 13px; margin-top: 3px; }
+    .pill {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 700;
+      background: #1e293b; color: var(--blue); border: 1px solid #334155;
+    }
+    .grid-controls {
+      display: grid; grid-template-columns: 1fr auto; gap: 14px;
+      background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 16px; margin-bottom: 18px;
+    }
+    .inputs { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; }
+    label { display: block; font-size: 11px; text-transform: uppercase; letter-spacing: 0.5px; color: var(--muted); margin-bottom: 4px; }
+    input[type="text"] {
+      width: 100%; padding: 8px 10px; border-radius: 8px; border: 1px solid #334155;
+      background: #090f1d; color: var(--text); font-size: 13px;
+    }
+    .actions { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 8px; }
+    button {
+      cursor: pointer; border: 1px solid transparent; border-radius: 8px; padding: 9px 14px;
+      font-size: 13px; font-weight: 600; transition: opacity 0.15s, transform 0.08s;
+    }
+    button:hover { opacity: 0.92; }
+    button:active { transform: translateY(1px); }
+    button:disabled { opacity: 0.5; cursor: not-allowed; }
+    .btn-primary { background: var(--blue); color: #082f49; }
+    .btn-ghost { background: #1e293b; color: var(--text); border-color: #334155; }
+    .btn-warn { background: #2d1f0b; color: #fcd34d; border-color: #b45309; }
+    .btn-green { background: #0c2920; color: #6ee7b7; border-color: #059669; }
+    .verdict-banner {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px;
+      padding: 18px 22px; border-radius: 12px; margin-bottom: 18px; border: 1.5px solid var(--border);
+      background: var(--panel);
+    }
+    .v-verified { border-color: var(--green); background: #072219; }
+    .v-consistent { border-color: var(--blue); background: #091d2e; }
+    .v-vpn { border-color: var(--purple); background: #1b1030; }
+    .v-inconsistent { border-color: var(--amber); background: #261b08; }
+    .v-leak { border-color: var(--red); background: #2b0c16; }
+    .v-insufficient { border-color: #64748b; background: #151c29; }
+    .verdict-title { font-size: 22px; font-weight: 800; }
+    .score-ring {
+      display: inline-flex; flex-direction: column; align-items: center; justify-content: center;
+      min-width: 108px; padding: 10px 14px; border-radius: 12px; border: 2px solid var(--border);
+      background: rgba(7, 13, 25, 0.72); text-align: center;
+    }
+    .score-num { font-size: 30px; font-weight: 900; line-height: 1; font-family: Consolas, monospace; }
+    .score-lbl { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.6px; margin-top: 4px; }
+    .problem-item {
+      border-left: 4px solid var(--amber); background: #141b2d; border-radius: 8px;
+      padding: 10px 12px; margin-bottom: 8px;
+    }
+    .problem-item.sev-critical { border-left-color: var(--red); background: #220e17; }
+    .problem-item.sev-info { border-left-color: var(--blue); background: #0d1a2b; }
+    .problem-fix { font-size: 12px; color: #93c5fd; margin-top: 4px; }
+    .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; margin-bottom: 18px; }
+    .kpi {
+      background: var(--panel); border: 1px solid var(--border); border-radius: 10px; padding: 14px;
+    }
+    .kpi .k { font-size: 11px; text-transform: uppercase; color: var(--muted); }
+    .kpi .v { font-size: 17px; font-weight: 700; margin-top: 4px; font-family: Consolas, monospace; word-break: break-all; }
+    .kpi .s { font-size: 12px; color: var(--muted); margin-top: 4px; }
+    .layout { display: grid; grid-template-columns: 2fr 1fr; gap: 16px; }
+    .table-wrap { width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+    @media (max-width: 980px) { .layout { grid-template-columns: 1fr; } .grid-controls { grid-template-columns: 1fr; } }
+    @media (max-width: 720px) {
+      .wrap { padding: 12px; }
+      header { padding: 14px 16px; }
+      header h1 { font-size: 19px; }
+      .inputs { grid-template-columns: 1fr; }
+      input[type="text"] { font-size: 16px; padding: 10px 12px; }
+      .actions { width: 100%; }
+      .actions button { flex: 1 1 46%; min-height: 42px; }
+      .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+      .kpi .v { font-size: 14px; }
+      .verdict-title { font-size: 17px; }
+      table { min-width: 520px; }
+    }
+    .card {
+      background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 16px; margin-bottom: 16px;
+    }
+    .card h2 { margin: 0 0 12px 0; font-size: 15px; letter-spacing: 0.3px; color: #e2e8f0; }
+    .finding {
+      border-left: 4px solid #475569; background: var(--panel-2); border-radius: 8px;
+      padding: 12px 14px; margin-bottom: 10px;
+    }
+    .finding.st-Verified { border-left-color: var(--green); }
+    .finding.st-Consistent { border-left-color: var(--blue); }
+    .finding.st-VPN { border-left-color: var(--purple); }
+    .finding.st-Inconsistent { border-left-color: var(--amber); }
+    .finding.st-Leak { border-left-color: var(--red); }
+    .f-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 4px; }
+    .f-title { font-weight: 700; font-size: 14px; }
+    .tag {
+      font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 999px;
+      background: #1e293b; color: #e2e8f0;
+    }
+    .tag-leak { background: #4c0519; color: #fda4af; }
+    .tag-ok { background: #064e3b; color: #6ee7b7; }
+    .tag-warn { background: #451a03; color: #fcd34d; }
+    .tag-vpn { background: #3b0764; color: #d8b4fe; }
+    .ev-list { margin: 8px 0 0 0; padding-left: 18px; font-family: Consolas, monospace; font-size: 12px; color: #cbd5e1; }
+    table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+    th, td { text-align: left; padding: 8px 6px; border-bottom: 1px solid #1e293b; }
+    th { color: var(--muted); font-size: 11px; text-transform: uppercase; }
+    tr.clickable:hover { background: #17223a; cursor: pointer; }
+    .mono { font-family: Consolas, monospace; font-size: 12px; }
+    details { margin-top: 10px; }
+    summary { cursor: pointer; color: var(--blue); font-size: 12.5px; font-weight: 600; }
+    pre {
+      background: #060a14; border: 1px solid #1e293b; border-radius: 8px;
+      padding: 12px; overflow: auto; max-height: 360px; font-size: 11.5px; color: #cbd5e1;
+    }
+    .status-line { font-size: 12.5px; color: var(--blue); margin-top: 8px; min-height: 18px; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div>
+        <h1>WAI — Where Am I?</h1>
+        <div class="sub">High-Accuracy Multi-Source VPN, IPv4/IPv6, Direct-vs-Proxy, UDP STUN, DNS, WebRTC &amp; OS Routing Verifier</div>
+      </div>
+      <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+        <span class="pill" id="modePill">MODE: ...</span>
+        <span class="pill" style="color:#6ee7b7; border-color:#065f46; background:#06281e;">EPHEMERAL SESSION</span>
+        <span class="pill" id="baselinePill">BASELINE: None</span>
+      </div>
+    </header>
+
+    <div class="grid-controls">
+      <div class="inputs">
+        <div>
+          <label for="inLabel">Machine Label</label>
+          <input type="text" id="inLabel" placeholder="e.g. Workstation-01" />
+        </div>
+        <div>
+          <label for="inCountry">Expected Country</label>
+          <input type="text" id="inCountry" placeholder="e.g. DE or Germany" />
+        </div>
+        <div>
+          <label for="inProvider">Expected Provider</label>
+          <input type="text" id="inProvider" placeholder="e.g. Mullvad, WireGuard" />
+        </div>
+        <div>
+          <label for="inAsn">Expected ASN</label>
+          <input type="text" id="inAsn" placeholder="e.g. AS24940" />
+        </div>
+        <div>
+          <label for="inIp">Expected Exit IP</label>
+          <input type="text" id="inIp" placeholder="Optional static IP" />
+        </div>
+      </div>
+      <div class="actions">
+        <button class="btn-primary" id="btnScan">Run Audit</button>
+        <button class="btn-warn" id="btnBaseline" title="Optional: capture direct ISP baseline before enabling VPN">Save ISP Baseline</button>
+        <button class="btn-ghost" id="btnClearBaseline" style="display:none;" title="Clear saved baseline">Clear Baseline</button>
+        <button class="btn-ghost" id="btnWatch">Watchdog: OFF</button>
+        <button class="btn-green" id="btnSelfTest">Self-Test</button>
+        <button class="btn-ghost" id="btnExport" disabled>Export JSON</button>
+      </div>
+      <div class="status-line" id="statusLine">Ready — click Run Audit to verify egress IP, ASN, DNS, WebRTC, UDP STUN, and OS routing.</div>
+    </div>
+
+    <div id="verdictBox" class="verdict-banner" style="display:none;">
+      <div style="display:flex; align-items:center; gap:16px; flex-wrap:wrap;">
+        <div class="score-ring" id="scoreRing">
+          <div class="score-num" id="scoreNum">—%</div>
+          <div class="score-lbl" id="scoreGrade">—</div>
+        </div>
+        <div>
+          <div class="verdict-title" id="verdictTitle">—</div>
+          <div id="verdictSummary" style="color:#cbd5e1; margin-top:4px; font-size:14px;"></div>
+        </div>
+      </div>
+      <div style="text-align:right;">
+        <div class="pill" id="verdictConf">Confidence: —</div>
+        <div class="mono" id="verdictHash" style="color:var(--muted); margin-top:6px;"></div>
+      </div>
+    </div>
+
+    <div class="card" id="problemsCard" style="display:none;">
+      <h2 id="problemsHeading">Detected Security &amp; Anonymity Problems</h2>
+      <div id="problemsList"></div>
+    </div>
+
+    <div class="kpi-grid" id="kpiGrid" style="display:none;">
+      <div class="kpi"><div class="k">Primary IPv4 &amp; Geo</div><div class="v" id="kIpv4">—</div><div class="s" id="kIpv4Sub">—</div></div>
+      <div class="kpi"><div class="k">ASN / Network Type</div><div class="v" id="kAsn">—</div><div class="s" id="kAsnSub">—</div></div>
+      <div class="kpi"><div class="k">Direct vs. Proxy IPv4</div><div class="v" id="kProxy">—</div><div class="s" id="kProxySub">—</div></div>
+      <div class="kpi"><div class="k">Raw UDP STUN IP</div><div class="v" id="kUdp">—</div><div class="s" id="kUdpSub">—</div></div>
+      <div class="kpi"><div class="k">IPv6 Exposure</div><div class="v" id="kIpv6">—</div><div class="s" id="kIpv6Sub">—</div></div>
+      <div class="kpi"><div class="k">Browser WebRTC &amp; TZ</div><div class="v" id="kWebrtc">—</div><div class="s" id="kWebrtcSub">—</div></div>
+    </div>
+
+    <div class="layout">
+      <div>
+        <div class="card">
+          <h2>Verification Findings &amp; Evidence</h2>
+          <div id="findingsList"><div style="color:var(--muted); font-size:13px;">No scan run yet.</div></div>
+        </div>
+
+        <div class="card">
+          <h2>Multi-Provider IP &amp; Latency Matrix</h2>
+          <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Provider</th><th>Path</th><th>Observed IP</th><th>Country / PoP</th><th>ASN / Org</th><th>RTT</th></tr>
+            </thead>
+            <tbody id="obsBody"><tr><td colspan="6" style="color:var(--muted);">—</td></tr></tbody>
+          </table>
+          </div>
+          <details>
+            <summary>View Raw Evidence JSON</summary>
+            <pre id="rawJson">{}</pre>
+          </details>
+        </div>
+      </div>
+
+      <div>
+        <div class="card" id="selfTestCard" style="display:none;">
+          <h2>Verifier Self-Test Results</h2>
+          <div id="selfTestBody" class="mono"></div>
+        </div>
+
+        <div class="card">
+          <h2>OS Adapters, Routes &amp; DNS</h2>
+          <div id="osBox" style="font-size:12.5px; color:var(--muted);">Run a scan to inspect local/agent OS networking.</div>
+        </div>
+
+        <div class="card">
+          <h2>Remote Endpoint Agent (Windows / macOS / Linux / Android)</h2>
+          <div style="font-size:12.5px; color:var(--muted); margin-bottom:10px;">
+            Zero-dependency agent for OS routing, TUN adapters, Direct-vs-Proxy diff, UDP STUN, and DNS leak collection:
+          </div>
+          <div style="display:flex; flex-wrap:wrap; gap:8px; margin-bottom:12px;">
+            <a href="/api/download/launcher/windows" download="run_wai_windows.ps1" style="text-decoration:none;"><button type="button" class="btn-primary">Windows (.ps1)</button></a>
+            <a href="/api/download/launcher/linux" download="run_wai_linux.sh" style="text-decoration:none;"><button type="button" class="btn-green">Linux / macOS (.sh)</button></a>
+            <a href="/api/download/agent" download="wai_agent.py" style="text-decoration:none;"><button type="button" class="btn-ghost">wai_agent.py</button></a>
+          </div>
+          <div style="font-size:11px; text-transform:uppercase; color:var(--muted); margin-bottom:4px;">Windows PowerShell</div>
+          <div style="display:flex; gap:6px; margin-bottom:8px;">
+            <input type="text" id="cmdWin" readonly class="mono" style="font-size:11px;" />
+            <button type="button" class="btn-ghost" id="copyWin" style="padding:6px 10px;">Copy</button>
+          </div>
+          <div style="font-size:11px; text-transform:uppercase; color:var(--muted); margin-bottom:4px;">Linux / macOS / Android Termux</div>
+          <div style="display:flex; gap:6px;">
+            <input type="text" id="cmdLin" readonly class="mono" style="font-size:11px;" />
+            <button type="button" class="btn-ghost" id="copyLin" style="padding:6px 10px;">Copy</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+            <h2 style="margin:0;">Scan History</h2>
+            <button type="button" class="btn-ghost" id="btnLiveFeed" style="padding:4px 9px; font-size:11px;">Live Feed: ON</button>
+          </div>
+          <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Machine</th><th>Verdict</th><th>IPv4</th><th>Time</th></tr>
+            </thead>
+            <tbody id="historyBody"><tr><td colspan="4" style="color:var(--muted);">Loading...</td></tr></tbody>
+          </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <script src="/static/app.js"></script>
+</body>
+</html>
