@@ -1,0 +1,95 @@
+name: Build & Release Cross-Platform Executables
+
+on:
+  workflow_dispatch:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-latest
+            target: windows-x64
+          - os: ubuntu-latest
+            target: linux-x86_64
+          - os: macos-14
+            target: macos-arm64
+          - os: macos-15-intel
+            target: macos-x86_64
+
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt pyinstaller
+
+      - name: Run test suite
+        run: python -m unittest discover -s tests -v
+
+      - name: Build Windows single-file executables
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          pyinstaller --noconfirm --clean --onefile --console `
+            --name "WAI-Windows-x64" --paths src `
+            --add-data "web;web" --add-data "src\wai\standalone_agent.py;src\wai" `
+            --hidden-import uvicorn.logging --hidden-import uvicorn.loops.auto `
+            --hidden-import uvicorn.protocols.http.auto --hidden-import uvicorn.protocols.http.h11_impl `
+            --hidden-import uvicorn.protocols.http.httptools_impl --hidden-import uvicorn.protocols.websockets.auto `
+            --hidden-import uvicorn.lifespan.on --hidden-import anyio._backends._asyncio `
+            --collect-data certifi main.py
+          pyinstaller --noconfirm --clean --onefile --console `
+            --name "WAI-Agent-Windows-x64" --paths src `
+            --hidden-import anyio._backends._asyncio --collect-data certifi agent.py
+
+      - name: Build Linux / macOS single-file executables
+        if: runner.os != 'Windows'
+        shell: bash
+        run: |
+          chmod +x build_unix.sh
+          VENV_DIR="$(mktemp -d)" bash build_unix.sh
+
+      - name: Upload platform binaries
+        uses: actions/upload-artifact@v4
+        with:
+          name: wai-${{ matrix.target }}
+          path: dist/WAI*
+
+  release:
+    needs: build
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Download all platform binaries
+        uses: actions/download-artifact@v4
+        with:
+          path: release-assets
+          merge-multiple: true
+
+      - name: Include Android Termux & zero-dependency standalone agent
+        run: |
+          cp mobile/android-termux.sh release-assets/wai-android-termux.sh
+          cp src/wai/standalone_agent.py release-assets/wai_agent.py
+          ls -lh release-assets/
+
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          generate_release_notes: true
+          files: release-assets/*
