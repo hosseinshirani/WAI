@@ -19,7 +19,7 @@ jobs:
             target: windows-x64
           - os: ubuntu-latest
             target: linux-x86_64
-          - os: macos-14
+          - os: macos-latest
             target: macos-arm64
           - os: macos-15-intel
             target: macos-x86_64
@@ -61,7 +61,7 @@ jobs:
         shell: bash
         run: |
           chmod +x build_unix.sh
-          VENV_DIR="$(mktemp -d)" bash build_unix.sh
+          USE_ACTIVE_ENV=1 bash build_unix.sh
 
       - name: Upload platform binaries
         uses: actions/upload-artifact@v4

@@ -13,17 +13,22 @@ case "$OS_RAW" in
   *)      OS_TAG="$OS_RAW" ;;
 esac
 
-VENV_DIR="${VENV_DIR:-$ROOT/.venv}"
-if [ ! -d "$VENV_DIR" ]; then
-  python3 -m venv "$VENV_DIR"
+if [ "${USE_ACTIVE_ENV:-0}" = "1" ]; then
+  PYINSTALLER_BIN="pyinstaller"
+else
+  VENV_DIR="${VENV_DIR:-$ROOT/.venv}"
+  if [ ! -x "$VENV_DIR/bin/python" ]; then
+    python3 -m venv "$VENV_DIR"
+  fi
+  "$VENV_DIR/bin/pip" install -q -r requirements.txt pyinstaller
+  PYINSTALLER_BIN="$VENV_DIR/bin/pyinstaller"
 fi
-"$VENV_DIR/bin/pip" install -q -r requirements.txt pyinstaller
 
 APP_NAME="WAI-${OS_TAG}-${ARCH}"
 AGENT_NAME="WAI-Agent-${OS_TAG}-${ARCH}"
 
 echo "[1/2] Building ${APP_NAME}..."
-"$VENV_DIR/bin/pyinstaller" --noconfirm --clean --onefile \
+"$PYINSTALLER_BIN" --noconfirm --clean --onefile \
   --name "$APP_NAME" \
   --paths "src" \
   --add-data "web:web" \
@@ -46,12 +51,14 @@ echo "[1/2] Building ${APP_NAME}..."
   main.py
 
 echo "[2/2] Building ${AGENT_NAME}..."
-"$VENV_DIR/bin/pyinstaller" --noconfirm --clean --onefile \
+"$PYINSTALLER_BIN" --noconfirm --clean --onefile \
   --name "$AGENT_NAME" \
   --paths "src" \
   --collect-data certifi \
   --hidden-import anyio._backends._asyncio \
   agent.py
+
+rm -f "${APP_NAME}.spec" "${AGENT_NAME}.spec"
 
 echo "Built executables in $ROOT/dist/:"
 ls -lh "$ROOT/dist/${APP_NAME}" "$ROOT/dist/${AGENT_NAME}"
